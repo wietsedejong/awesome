@@ -83,4 +83,5 @@ Startup programs are in `autostart.sh`; the picom compositor can be toggled with
 
 ## License
 
-GNU General Public License v2 or later.
+[GNU General Public License v2.0 or later](LICENSE), the same license as the included
+[lain](https://github.com/lcpz/lain) and [awesome-freedesktop](https://github.com/lcpz/awesome-freedesktop) libraries.
