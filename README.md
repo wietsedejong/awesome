@@ -1,103 +1,86 @@
 # My Awesome Configuration
 
-I use awesome in POP-OS, Linux mint or Manjaro (archbased) this make my set-up family friendly.
-The POP-0S desktop or Linux Mint for wife and kids and Awesome for me.
-Quick tip: instaling awesome window manager alongside XFCE desktop or LXQT works good beacouse XFCE and LXQT or higly modular. You can use de XFCE widgets in your taskbar.
+AwesomeWM configuration for **Fedora** (X11), used next to GNOME.
+Log in by choosing **awesome** on the GDM login screen (gear icon at the bottom right).
 
-# My Keybindings
+Theme: `powerarrow` (set `chosen_theme` in `rc.lua` to switch). Widgets come from [lain](https://github.com/lcpz/lain), the application menu from [awesome-freedesktop](https://github.com/lcpz/awesome-freedesktop).
 
-The MODKEY is set to the Super key (aka the Windows key).
+## Keybindings
+
+`Super` is the Windows key. Press `Super + S` for an overview of all keybindings.
+
+### Basic
 
 | Keybinding | Action |
 | :--- | :--- |
-| `ALT + Enter` | opens run launcher (dmenu is the run launcher but can be easily changed) |
-| `MODKEY + Enter | opens terminal (st is the terminal but can be easily changed) |
-| `MODKEY + S | Showes keybindings |
-| `MODKEY + ALT + B` | Opens browser |
-| `MODKEY + q` | quits tab |
+| `Super + Enter` | Terminal (Alacritty) |
+| `Alt + Enter` | Run launcher (dmenu) |
+| `Super + S` | Show all keybindings |
+| `Super + W` | Main menu |
+| `Super + Q` | Close window |
+| `Super + F` | Toggle fullscreen |
+| `Super + M` | Toggle maximize |
+| `Super + Space` | Toggle floating |
+| `Super + B` | Show/hide the bar |
+| `Super + Escape` | Kill a window by clicking it (xkill) |
+| `Super + Shift + R` | Reload awesome |
+| `Super + X` | Log out |
+| `Super + Shift + X` | Shut down |
+
+### Applications (`Super + Alt + key`)
+
+| Keybinding | Application |
+| :--- | :--- |
+| `Super + Alt + B` | Firefox |
+| `Super + Alt + E` | Geary (email) |
+| `Super + Alt + V` | Visual Studio Code |
+| `Super + Alt + C` | Claude (desktop app) |
+| `Super + Alt + T` | Claude Code (in Alacritty) |
+| `Super + Alt + K` | KeePassXC |
+| `Super + Alt + S` | Spotify |
+| `Super + Alt + F` | PCManFM (files) |
+| `Super + Alt + 1` | htop |
+| `Super + Alt + 2` | ranger |
+| `Super + Alt + 3` | pulsemixer |
+
+### Windows and tags
+
+| Keybinding | Action |
+| :--- | :--- |
+| `Super + 1..7` | Go to tag |
+| `Super + Ctrl + 1..7` | Move window to tag |
+| `Super + Left/Right`, `Super + Tab` | Previous/next tag |
+| `Super + Shift + Left/Right` | Move window to previous/next tag |
+| `Super + H/J/K/L` | Focus left/down/up/right |
+| `Super + Shift + J/K` | Swap window with next/previous |
+| `Super + Ctrl + H/L` | Shrink/grow master area |
+| `Super + Ctrl + Space` | Next layout |
+
+### Hardware keys
+
+Volume up/down/mute (amixer), brightness up/down (`brightnessctl`), play/pause/next/previous (`playerctl`).
+
+## Installation
+
+```bash
+sudo dnf install awesome alacritty dmenu picom pcmanfm network-manager-applet xfce4-power-manager \
+    mate-polkit numlockx unclutter-xfixes alsa-utils arandr terminus-fonts xkill brightnessctl playerctl
+mv ~/.config/awesome ~/.config/awesome.old 2>/dev/null
+git clone https://github.com/wietsedejong/awesome ~/.config/awesome
+```
+
+Then log out, pick **awesome** on the login screen and press `Super + S`.
+
+## Dependencies on Fedora
+
+Besides the packages above, the config uses:
+
+- **Mononoki Nerd Font** (dmenu, calendar), from [Nerd Fonts](https://www.nerdfonts.com/)
+- **Flatpaks:** Geary (`org.gnome.Geary`), Spotify (`com.spotify.Client`), SyncThingy (`com.github.zocker_160.SyncThingy`), Nextcloud (`com.nextcloud.desktopclient.nextcloud`)
+- **Other apps:** Firefox, Visual Studio Code, Claude Desktop (`claude-desktop-unofficial`), Claude Code (`claude`), KeePassXC, htop, ranger, pulsemixer
+
+Startup programs are in `autostart.sh`; the picom compositor can be toggled with `scripts/picom-toggle.sh`.
 
 ## License
 
-The project is licensed under GNU General Public License v2 or later.
-You can read it online at ([v2](http://www.gnu.org/licenses/gpl-2.0.html)
-or [v3](http://www.gnu.org/licenses/gpl.html)).
-
-
-## Installation
-============
-This wil copy this awesome  config to your .config file
-
-    $ git clone --recursive https://github.com/wietsedejong/awesomewm
-    $ mkdir ~/.config/awesome
-    $ mv -bv awesomewm/* ~/.config/awesome && rm -rf awesomewm
-
-## Usage
-=====
-
-The modular structure allows to
-
-* set variables
-* define startup processes
-* change keybindings and layouts
-* set client properties
-
-in ``rc.lua``, and
-
-* configure widgets
-* define wiboxes and screen settings
-
-in ``theme.lua``, so that you just need to change ``chosen_theme`` variable in ``rc.lua`` to preserve your preferences *and* switch the theme, instead of having file redundancy.
-
-Then, set the variable ``chosen_theme`` in ``rc.lua`` to your preferred theme, do your settings, and restart Awesome (``Mod4 + ctrl + r``).
-
-To customize a theme, head over to ``themes/$chosen_theme/theme.lua``.
-
-Otherwise, if you want to be synced with upstream, modify the theme path in ``rc.lua`` like this:
-
-.. code-block:: diff
-
-    -beautiful.init(string.format("%s/.config/awesome/themes/%s/theme.lua", os.getenv("HOME"), chosen_theme))
-    +beautiful.init(string.format("%s/.config/awesome/themes/%s/theme-personal.lua", os.getenv("HOME"), chosen_theme))
-
-## Notes
-=====
-
-Complements are provided by lain_ and freedesktop_. **Be sure** to satisfy their dependencies.
-
-## Fonts
-
-The fonts used in the screenshots are: Terminus_ (Multicolor, Powerarrow, Powerarrow Dark), Roboto_ (Holo, Vertex) and Tamsyn_ (other ones).
-
-As taglist font, Blackburn and Dremora use Icons_, Vertex uses FontAwesome_: be sure to have bitmaps enabled if running under Debian or Ubuntu_.
-Google is your friend in this one.
-
-Due the removal of support for bitmap fonts in Pango 1.44_, the current main font is Terminus (OTB version). Under Arch Linux, use ``community/terminus-font-otb``.
-
-Every theme has a colorscheme_.
-
-## Weather
-
-You can also configure the ``city_id`` in the following snippet in ``/.config/awesome/themes/<<CHOSEN_THEME>>/theme.lua`` to get the correct weather information (we suggest doing it in your ``theme-personal.lua``):
-
-.. code-block::
-
-     -- Weather
-        local weathericon = wibox.widget.imagebox(theme.widget_weather)
-        theme.weather = lain.widget.weather({
-            city_id = 2643743, -- placeholder (London)
-            notification_preset = { font = "Terminus 10", fg = theme.fg_normal },
-            weather_na_markup = markup.fontfg(theme.font, "#eca4c4", "N/A "),
-            settings = function()
-                descr = weather_now["weather"][1]["description"]:lower()
-                units = math.floor(weather_now["main"]["temp"])
-                widget:set_markup(markup.fontfg(theme.font, "#eca4c4", descr .. " @ " .. units .. "°C "))
-            end
-        })
-
-You can find your ``city_id`` in city.list.json.gz_ after you extract it.
-
-## Additional default software used:
-
-alecritty dmenu firefox mpc mpd scrot unclutter xsel slock
-You can use nitrogen as a wallpaper manager
-Also do'nt forget to install all dependencies in the autostart.sh
+GNU General Public License v2 or later.

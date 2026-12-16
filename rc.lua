@@ -1,3 +1,10 @@
+-- glib2/GioUnix compatibility shim
+local ok, lgi = pcall(require, "lgi")
+if ok and lgi.GioUnix and lgi.Gio and not lgi.Gio.UnixInputStream then
+    lgi.Gio.UnixInputStream  = lgi.GioUnix.InputStream
+    lgi.Gio.UnixOutputStream = lgi.GioUnix.OutputStream
+end
+
 local awesome, client, mouse, screen, tag = awesome, client, mouse, screen, tag
 local ipairs, string, os, table, tostring, tonumber, type = ipairs, string, os, table, tostring, tonumber, type
 
@@ -39,17 +46,7 @@ do
     end)
 end
 
--- {{{ Autostart windowless processes
-
--- This function will run once every time Awesome is started
-local function run_once(cmd_arr)
-    for _, cmd in ipairs(cmd_arr) do
-        awful.spawn.with_shell(string.format("pgrep -u $USER -fx '%s' > /dev/null || (%s)", cmd, cmd))
-    end
-end
-
---run_once({ "termite", "unclutter -root" }) -- entries must be separated by commas
-run_once({ "unclutter -root" }) -- entries must be separated by commas
+-- Windowless processes are started from autostart.sh (see bottom of this file)
 
 -- {{{ Variable definitions
 
@@ -77,14 +74,15 @@ local modkey1      = "Control"
 -- personal variables
 --change these variables if you want
 local browser           = "firefox"
-local editor            = os.getenv("EDITOR") or "vim"
-local editorgui         = "atom"
-local filemanager       = "thunar"
-local mailclient        = "thunderbird"
-local mediaplayer       = "vlc"
---local scrlocker         = "slimlock"
+local editor            = os.getenv("EDITOR") or "nano"
+local editorgui         = "code"                                  -- Visual Studio Code (RPM)
+local filemanager       = "pcmanfm"
+local mailclient        = "flatpak run org.gnome.Geary"           -- Geary (Flatpak)
+local musicplayer       = "flatpak run com.spotify.Client"        -- Spotify (Flatpak)
+local passwordmanager   = "keepassxc"
+local claudeapp         = "claude-desktop-unofficial"             -- Claude Desktop
 local terminal          = "alacritty"
---local virtualmachine    = "virtualbox"
+local claudecode        = terminal .. " --title 'Claude Code' --working-directory " .. os.getenv("HOME") .. " -e claude"
 
 -- awesome variables
 awful.util.terminal = terminal
@@ -181,7 +179,7 @@ beautiful.init(string.format(gears.filesystem.get_configuration_dir() .. "/theme
 local myawesomemenu = {
     { "hotkeys", function() return false, hotkeys_popup.show_help end },
     { "manual", terminal .. " -e 'man awesome'" },
-    { "edit config", terminal .. " -e 'nano /home/wietsedejong/.config/awesome/rc.lua'" },
+    { "edit config", editorgui .. " " .. os.getenv("HOME") .. "/.config/awesome" },
     { "arandr", "arandr" },
     { "restart", awesome.restart },
 }
@@ -190,11 +188,11 @@ awful.util.mymainmenu = freedesktop.menu.build({
     icon_size = beautiful.menu_height or 16,
     before = {
         { "Awesome", myawesomemenu, beautiful.awesome_icon },
-        --{ "Atom", "atom" },
-        -- other triads can be put here
+        { "Terminal", terminal },
+        { "Claude", claudeapp },
+        { "Claude Code", claudecode },
     },
     after = {
-	--   { "Terminal", terminal },
         { "Log out", function() awesome.quit() end },
         { "Sleep", "systemctl suspend" },
         { "Restart", "systemctl reboot" },
@@ -251,41 +249,42 @@ globalkeys = my_table.join(
     {description = "show dmenu", group = "Basic"}),
 
     -- My applications (Super+Alt+Key)
-  awful.key({ modkey, altkey  }, "b", function () awful.util.spawn( "firefox" ) end,
-        {description = "Browser - Firefox" , group = "apps" }),
-  awful.key({ modkey, altkey }, "e", function () awful.util.spawn( "mailspring" ) end,
-        {description = "Email - Mailspring" , group = "apps" }),
-  awful.key({ modkey, altkey  }, "a", function () awful.util.spawn( "atom" ) end,
-        {description = "Atom code" , group = "apps" }),
-  awful.key({ modkey, altkey }, "k", function () awful.util.spawn( "keepassxc" ) end,
-       {description = "keepassxc" , group = "apps" }),
-  awful.key({ modkey, altkey }, "s", function () awful.util.spawn( "spotify" ) end,
-            {description = "spotify" , group = "apps" }),
-  awful.key({ modkey, altkey }, "z", function () awful.util.spawn( "zoom" ) end,
-                 {description = "zoom" , group = "apps" }),
-  awful.key({ modkey, altkey }, "f", function () awful.util.spawn( "pcmanfm" ) end,
-                                {description = "Files - pcmanfm" , group = "apps" }),
+    awful.key({ modkey, altkey }, "b", function () awful.spawn(browser) end,
+              {description = "Browser - Firefox", group = "apps"}),
+    awful.key({ modkey, altkey }, "e", function () awful.spawn(mailclient) end,
+              {description = "Email - Geary", group = "apps"}),
+    awful.key({ modkey, altkey }, "v", function () awful.spawn(editorgui) end,
+              {description = "Editor - VS Code", group = "apps"}),
+    awful.key({ modkey, altkey }, "c", function () awful.spawn(claudeapp) end,
+              {description = "Claude (app)", group = "apps"}),
+    awful.key({ modkey, altkey }, "t", function () awful.spawn(claudecode) end,
+              {description = "Claude Code (terminal)", group = "apps"}),
+    awful.key({ modkey, altkey }, "k", function () awful.spawn(passwordmanager) end,
+              {description = "Passwords - KeePassXC", group = "apps"}),
+    awful.key({ modkey, altkey }, "s", function () awful.spawn(musicplayer) end,
+              {description = "Music - Spotify", group = "apps"}),
+    awful.key({ modkey, altkey }, "f", function () awful.spawn(filemanager) end,
+              {description = "Files - PCManFM", group = "apps"}),
 
-awful.key({ modkey, altkey }, "1", function () awful.util.spawn( "alacritty -e htop" ) end,
-                                {description = "Htop" , group = "terminal - apps" }),
-awful.key({ modkey, altkey }, "2", function () awful.util.spawn( "alacritty -e ranger" ) end,
-                                {description = "Ranger" , group = "terminal - apps" }),
-awful.key({ modkey, altkey }, "3", function () awful.util.spawn( "alacritty -e pulsemixer" ) end,
-                                {description = "Volumme control - Pulsemixer" , group = "terminal - apps" }),
-awful.key({ modkey, altkey }, "4", function () awful.util.spawn( "alacritty -e neomutt" ) end,
-                               {description = "Email - Neomutt" , group = "terminal - apps" }),
+    -- Terminal applications (Super+Alt+Number)
+    awful.key({ modkey, altkey }, "1", function () awful.spawn(terminal .. " -e htop") end,
+              {description = "Htop", group = "terminal - apps"}),
+    awful.key({ modkey, altkey }, "2", function () awful.spawn(terminal .. " -e ranger") end,
+              {description = "Ranger", group = "terminal - apps"}),
+    awful.key({ modkey, altkey }, "3", function () awful.spawn(terminal .. " -e pulsemixer") end,
+              {description = "Volume control - Pulsemixer", group = "terminal - apps"}),
 
     -- Hotkeys Awesome
     awful.key({ modkey,           }, "s",      hotkeys_popup.show_help,
         {description = "show help", group="Basic"}),
     awful.key({ modkey,           }, "w", function () awful.util.mymainmenu:show() end,
                       {description = "show main menu", group = "Basic"}),
-    awful.key({ modkey }, "x",  function () awful.util.spawn( "arcolinux-logout" ) end,
+    awful.key({ modkey }, "x",  function () awesome.quit() end,
                         {description = "exit", group = "Basic"}),
-    awful.key({ modkey, "Shift" }, "x",  function () awful.util.spawn( "systemctl poweroff" ) end,
-                                            {description = "shutdown", group = "Basic"}),
-    awful.key({ modkey }, "Escape", function () awful.util.spawn( "xkill" ) end,
-                            {description = "Kill proces", group = "Basic"}),
+    awful.key({ modkey, "Shift" }, "x",  function () awful.spawn("systemctl poweroff") end,
+              {description = "shutdown", group = "Basic"}),
+    awful.key({ modkey }, "Escape", function () awful.spawn("xkill") end,
+              {description = "kill process (click a window)", group = "Basic"}),
 
   -- Show/Hide Wibox
     awful.key({ modkey }, "b", function ()
@@ -425,7 +424,16 @@ awful.key({ modkey, altkey }, "4", function () awful.util.spawn( "alacritty -e n
         function ()
             os.execute(string.format("amixer -q set %s toggle", beautiful.volume.togglechannel or beautiful.volume.channel))
             beautiful.volume.update()
-        end)
+        end),
+
+-- Screen brightness (needs: brightnessctl)
+    awful.key({ }, "XF86MonBrightnessUp",   function () awful.spawn("brightnessctl set 5%+") end),
+    awful.key({ }, "XF86MonBrightnessDown", function () awful.spawn("brightnessctl set 5%-") end),
+
+-- Media keys, e.g. Spotify (needs: playerctl)
+    awful.key({ }, "XF86AudioPlay", function () awful.spawn("playerctl play-pause") end),
+    awful.key({ }, "XF86AudioNext", function () awful.spawn("playerctl next") end),
+    awful.key({ }, "XF86AudioPrev", function () awful.spawn("playerctl previous") end)
 )
 
 clientkeys = my_table.join(
@@ -563,24 +571,17 @@ awful.rules.rules = {
     -- Set applications to always map on the tag 1 on screen 1.
     -- find class or role via xprop command
 
-    --{ rule = { class = "Firefox" },
-    --  properties = { tag = awful.util.tagnames[1] , focus=true}},
-
-    --  { rule = { class = "termite" },
-    --    properties = { tag = awful.util.tagnames[4] , focus=true}},
-
-    --{ rule = { class = "Atom" },
-    --    properties = { screen = 1, tag = awful.util.tagnames[3], }},
+    --{ rule = { class = "firefox" },
+    --  properties = { tag = awful.util.tagnames[1], focus = true }},
 
     --{ rule = { class = "Geary" },
-    --    properties = { screen = 1, tag = awful.util.tagnames[2],}},
+    --  properties = { screen = 1, tag = awful.util.tagnames[2] }},
 
+    --{ rule = { class = "Code" },
+    --  properties = { screen = 1, tag = awful.util.tagnames[3] }},
 
-    -- Set applications to be maximized at
-    -- find class or role via xprop command
-
-    --{ rule = { class = "atom" },
-    --      properties = { maximized = true } },
+    --{ rule = { class = "com.anthropic.Claude" },
+    --  properties = { screen = 1, tag = awful.util.tagnames[4] }},
 
     -- Floating clients.
     { rule_any = {
@@ -592,10 +593,8 @@ awful.rules.rules = {
           "Arandr",
           "Keepassxc",
           "Galculator",
-          "Zoom",
           "MessageWin",  -- kalarm.
           "Skype",
-          "Zoom",
           "Wpa_gui"},
 
         name = {
@@ -696,8 +695,5 @@ client.connect_signal("unfocus", function(c) c.border_color = beautiful.border_n
 
 -- }}}
 
--- Autostart applications
+-- Autostart applications (each one only starts if it is not already running)
 awful.spawn.with_shell("~/.config/awesome/autostart.sh")
-awful.spawn.with_shell("picom -b --config  $HOME/.config/awesome/picom.conf")
---awful.spawn.with_shell("compton --config  $HOME/.config/compton/compton.conf")
--- use picom or compton

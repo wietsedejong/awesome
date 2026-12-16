@@ -1,7 +1,7 @@
 #!/bin/bash
-if pgrep -x "picom" > /dev/null
+if pgrep -u "$USER" -x "picom" > /dev/null
 then
-	killall picom
+	pkill -u "$USER" -x picom
 else
 	picom -b --config ~/.config/awesome/picom.conf
 fi
