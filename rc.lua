@@ -71,16 +71,25 @@ local modkey       = "Mod4"
 local altkey       = "Mod1"
 local modkey1      = "Control"
 
+-- Eerste opdracht die op DEZE machine bestaat (machines verschillen soms per pakket)
+local function first_cmd(...)
+    for _, cmd in ipairs({...}) do
+        local ok = os.execute("command -v " .. cmd:match("^(%S+)") .. " >/dev/null 2>&1")
+        if ok == true or ok == 0 then return cmd end
+    end
+    return (...)
+end
+
 -- personal variables
 --change these variables if you want
 local browser           = "firefox"
 local editor            = os.getenv("EDITOR") or "nano"
-local editorgui         = "code"                                  -- Visual Studio Code (RPM)
+local editorgui         = first_cmd("code", "flatpak run com.visualstudio.code")  -- VS Code: RPM, anders Flatpak
 local filemanager       = "pcmanfm"
 local mailclient        = "flatpak run org.gnome.Geary"           -- Geary (Flatpak)
 local musicplayer       = "flatpak run com.spotify.Client"        -- Spotify (Flatpak)
 local passwordmanager   = "keepassxc"
-local claudeapp         = "claude-desktop-unofficial"             -- Claude Desktop
+local claudeapp         = first_cmd("claude-desktop-unofficial", "claude-desktop")  -- Claude Desktop
 local terminal          = "alacritty"
 local claudecode        = terminal .. " --title 'Claude Code' --working-directory " .. os.getenv("HOME") .. " -e claude"
 
