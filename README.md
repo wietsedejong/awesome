@@ -37,6 +37,7 @@ Theme: `powerarrow` (set `chosen_theme` in `rc.lua` to switch). Widgets come fro
 | `Super + Alt + C` | Claude (desktop app) |
 | `Super + Alt + T` | Claude Code (in Alacritty) |
 | `Super + Alt + K` | KeePassXC |
+| `Super + Alt + O` | Obsidian |
 | `Super + Alt + S` | Spotify |
 | `Super + Alt + F` | PCManFM (files) |
 | `Super + Alt + 1` | htop |

@@ -89,6 +89,7 @@ local filemanager       = "pcmanfm"
 local mailclient        = "flatpak run org.gnome.Geary"           -- Geary (Flatpak)
 local musicplayer       = "flatpak run com.spotify.Client"        -- Spotify (Flatpak)
 local passwordmanager   = "keepassxc"
+local notes             = "flatpak run md.obsidian.Obsidian"     -- Obsidian (Flatpak)
 local claudeapp         = first_cmd("claude-desktop-unofficial", "claude-desktop")  -- Claude Desktop
 local terminal          = "alacritty"
 local claudecode        = terminal .. " --title 'Claude Code' --working-directory " .. os.getenv("HOME") .. " -e claude"
@@ -270,6 +271,8 @@ globalkeys = my_table.join(
               {description = "Claude Code (terminal)", group = "apps"}),
     awful.key({ modkey, altkey }, "k", function () awful.spawn(passwordmanager) end,
               {description = "Passwords - KeePassXC", group = "apps"}),
+    awful.key({ modkey, altkey }, "o", function () awful.spawn(notes) end,
+              {description = "Notes - Obsidian", group = "apps"}),
     awful.key({ modkey, altkey }, "s", function () awful.spawn(musicplayer) end,
               {description = "Music - Spotify", group = "apps"}),
     awful.key({ modkey, altkey }, "f", function () awful.spawn(filemanager) end,
